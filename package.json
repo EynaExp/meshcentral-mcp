@@ -8,7 +8,7 @@
     "meshcentral-mcp": "src/index.js"
   },
   "scripts": {
-    "start": "node src/index.js"
+    "start": "node --env-file-if-exists=.env src/index.js"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.12.1",
