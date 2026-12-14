@@ -11,6 +11,7 @@ export class MeshCentralClient {
   #pendingByAction = new Map();
   #requestId = 0;
   #connected = false;
+  #serverInfo = null;
   #reconnectTimer = null;
   #messageHandlers = new Map();
   #serverNonce = null;
@@ -149,6 +150,8 @@ export class MeshCentralClient {
           return;
         }
 
+        // MeshCentral pushes serverinfo during login and may ignore later requests.
+        if (msg.action === 'serverinfo') this.#serverInfo = msg;
         if (msg.action === 'serverinfo' && !resolved) {
           resolved = true;
           this.#connected = true;
@@ -176,6 +179,7 @@ export class MeshCentralClient {
 
       this.#ws.on('close', () => {
         this.#connected = false;
+        this.#serverInfo = null;
         this.#pendingRequests.forEach((req) => {
           clearTimeout(req.timeout);
           req.reject(new Error('Connection closed'));
@@ -208,6 +212,7 @@ export class MeshCentralClient {
       throw new Error('Not connected to MeshCentral');
     }
 
+    if (command.action === 'serverinfo' && this.#serverInfo) return this.#serverInfo;
     const responseId = `mcp_${++this.#requestId}`;
     const action = command.action;
     const payload = { ...command, responseid: responseId };
@@ -324,6 +329,7 @@ export class MeshCentralClient {
   }
 
   disconnect() {
+    this.#serverInfo = null;
     this.#intentionalClose = true;
     if (this.#reconnectTimer) {
       clearTimeout(this.#reconnectTimer);
