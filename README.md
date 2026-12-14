@@ -31,10 +31,11 @@ npm install
 
 ### 2. Configure MeshCentral credentials
 
-Copy `.env.example` to `.env` and fill in your server details:
+Copy `.env.example` to `.env`, set `MESH_SERVER_URL` and fill in one credential pair. Quote values containing `#` to preserve the full value.
 
 ```bash
 cp .env.example .env
+chmod 600 .env
 ```
 
 #### Login tokens (preferred over a password)
@@ -63,6 +64,8 @@ MESH_PASSWORD=yourpassword
 ```
 
 ### 3. MCP Client Configuration
+
+With Node.js 22.9 or newer, run `npm start --silent` from the repository directory to load `.env`. Existing environment variables take precedence. For clients that launch Node directly, include `--env-file=/absolute/path/to/.env` before the script path to load that file.
 
 Add to your MCP client config (e.g. Claude Desktop `claude_desktop_config.json`):
 
